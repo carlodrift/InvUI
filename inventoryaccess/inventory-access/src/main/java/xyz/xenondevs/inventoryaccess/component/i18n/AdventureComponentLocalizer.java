@@ -1,10 +1,18 @@
 package xyz.xenondevs.inventoryaccess.component.i18n;
 
 import net.kyori.adventure.text.*;
+import xyz.xenondevs.inventoryaccess.util.ReflectionUtils;
+
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class AdventureComponentLocalizer extends ComponentLocalizer<Component> {
     
     private static final AdventureComponentLocalizer INSTANCE = new AdventureComponentLocalizer();
+    
+    // args() was removed in Adventure 5 (Paper 26.2+), its replacement arguments() does not exist before Adventure 4.15
+    private static final Method ARGUMENTS_METHOD = findArgumentsMethod();
     
     private AdventureComponentLocalizer() {
         super(Component::text);
@@ -12,6 +20,16 @@ public class AdventureComponentLocalizer extends ComponentLocalizer<Component> {
     
     public static AdventureComponentLocalizer getInstance() {
         return INSTANCE;
+    }
+    
+    private static Method findArgumentsMethod() {
+        Method method = ReflectionUtils.getMethodOrNull(TranslatableComponent.class, false, "args");
+        return method != null ? method : ReflectionUtils.getMethod(TranslatableComponent.class, false, "arguments");
+    }
+    
+    private static List<Component> getArguments(TranslatableComponent component) {
+        List<? extends ComponentLike> arguments = ReflectionUtils.invokeMethod(ARGUMENTS_METHOD, component);
+        return arguments.stream().map(ComponentLike::asComponent).collect(Collectors.toList());
     }
     
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -46,7 +64,7 @@ public class AdventureComponentLocalizer extends ComponentLocalizer<Component> {
         if (formatString == null)
             return component;
         
-        var children = decomposeFormatString(lang, formatString, component, component.args());
+        var children = decomposeFormatString(lang, formatString, component, getArguments(component));
         return Component.textOfChildren(children.toArray(ComponentLike[]::new)).style(component.style());
     }
     
