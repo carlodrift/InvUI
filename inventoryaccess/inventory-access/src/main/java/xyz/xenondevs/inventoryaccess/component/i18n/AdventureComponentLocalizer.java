@@ -1,10 +1,13 @@
 package xyz.xenondevs.inventoryaccess.component.i18n;
 
 import net.kyori.adventure.text.*;
+import net.kyori.adventure.translation.GlobalTranslator;
+import net.kyori.adventure.translation.Translator;
 import xyz.xenondevs.inventoryaccess.util.ReflectionUtils;
 
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class AdventureComponentLocalizer extends ComponentLocalizer<Component> {
@@ -62,10 +65,25 @@ public class AdventureComponentLocalizer extends ComponentLocalizer<Component> {
     private BuildableComponent<?, ?> localizeTranslatable(String lang, TranslatableComponent component) {
         var formatString = Languages.getInstance().getFormatString(lang, component.key());
         if (formatString == null)
-            return component;
+            return renderGlobally(lang, component);
         
         var children = decomposeFormatString(lang, formatString, component, getArguments(component));
         return Component.textOfChildren(children.toArray(ComponentLike[]::new)).style(component.style());
+    }
+    
+    /**
+     * Renders a translatable component that InvUI's own {@link Languages} do not know through Adventure's
+     * {@link GlobalTranslator}, so that translations registered with Adventure (by any plugin) also apply to
+     * item names, lore and window titles, which the server does not translate on its own.
+     * A key no translator knows is left for the client to translate.
+     */
+    private static BuildableComponent<?, ?> renderGlobally(String lang, TranslatableComponent component) {
+        Locale locale = Translator.parseLocale(lang);
+        if (locale == null)
+            return component;
+        
+        Component rendered = GlobalTranslator.render(component, locale);
+        return rendered instanceof BuildableComponent ? (BuildableComponent<?, ?>) rendered : component;
     }
     
 }

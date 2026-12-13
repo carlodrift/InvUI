@@ -28,6 +28,7 @@ The result is a hard split at Minecraft 26: because the v2 API is incompatible w
 * Easily customizable (Create your own GUI types and Items)
 * VirtualInventory: Store real items inside GUIs, customize maximum stack size per slot, etc.
 * Easy way to add localization using the ItemProvider system and the built-in ItemBuilder
+* Adventure translations (`GlobalTranslator`) applied to item names, lore and window titles in each viewer's language
 * Advanced ItemBuilder (Normal, Potion, Skull, Banner, Firework) with BaseComponent support
 * Support for BaseComponents in inventory titles
 * Uncloseable inventories
